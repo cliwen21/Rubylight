@@ -194,6 +194,7 @@ pub fn fonts_for_scripts(ctx: &egui::Context, lang: Lang, scripts: ScriptSet) {
 
 /// Draws `lang` with `letters`' small faces, once, while the whole ones load: the interface then
 /// opens without empty boxes. [`fonts_key`] stays unset, as the language is not loaded yet.
+/// Call it during a pass: egui has no fonts before the first.
 pub(super) fn first_letters(
     ctx: &egui::Context,
     lang: Lang,
@@ -206,9 +207,12 @@ pub(super) fn first_letters(
     ctx.data_mut(|d| d.insert_temp(key, lang));
     if let Some(system) = letters(lang) {
         ctx.set_fonts(definitions(system));
-        // Once this pass has laid out text, new fonts wait for the next: draw the frame again
-        // rather than show its boxes.
-        ctx.request_discard("first letters");
+        // Fonts hold at once unless this pass has laid out text: then draw the frame again rather
+        // than show its boxes. Not otherwise, as a second pass brings its first sound forward,
+        // and opening the audio device holds up the frame.
+        if !ctx.fonts(|f| f.definitions().font_data.contains_key("system")) {
+            ctx.request_discard("first letters");
+        }
     }
 }
 
