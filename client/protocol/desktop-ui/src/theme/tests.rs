@@ -980,7 +980,7 @@ fn a_languages_first_letters_draw_before_its_whole_faces_are_there() {
         .clear();
         passes
     };
-    assert_eq!(frame(false).last(), Some(&true));
+    assert_eq!(frame(false), [true], "at once, in one pass");
     assert_eq!(frame(false), [true]);
     assert_eq!(ASKED.load(Ordering::Relaxed), 1, "asked once per language");
     apply(&ctx);
